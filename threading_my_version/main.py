@@ -1,34 +1,27 @@
 import time
 import threading
-
-def calculate_sum_square(n):
-    sum_square = 0
-    for i in range(n):
-        sum_square += i**2
-    
-    print(sum_square)
+from  workers.SumSquareWorker import SumSquareWorker
+from workers.SleepyWorker import SleepyWorker
 
 
-def sleep_a_little(seconds):
-    time.sleep(seconds)
+
 
 def main():
 
     calc_start_time = time.time()
     
-    current_threads = []
+    current_workers = []
     for i in range(5):
         maximum_value = (i+1)*1000000
-        t = threading.Thread(target=calculate_sum_square, args= (maximum_value,), daemon=True)
-        t.start()
-        #t.join()
-        current_threads.append(t)
+        sumSquareWorker = SumSquareWorker(n = maximum_value)
+        #sumSquareWorker.join()
+        current_workers.append(sumSquareWorker)
 
     
 
 
-    for i in range(len(current_threads)):
-        current_threads[i].join()
+    for i in range(len(current_workers)):
+        current_workers[i].join()
 
     print("calculating sum of time took", round(time.time()- calc_start_time,1))
 
@@ -36,19 +29,19 @@ def main():
     
     
 
-    current_threads = []
+    current_workers = []
 
     sleep_start_time = time.time()
     for second in range(1, 6):
-        t = threading.Thread(target= sleep_a_little, args=(second,),daemon=True)
-        t.start()
-        #t.join()
+        sleepyworker = SleepyWorker(seconds=second)
+        sleepyworker.daemon = False
+        #sleepyworker.join()
         #sleep_a_little(i)
-        current_threads.append(t)
+        current_workers.append(sleepyworker)
 
 
-    for i in range(len(current_threads)-2):
-        current_threads[i].join()
+    #for i in range(len(current_workers)):
+        #current_workers[i].join()
 
     
     print("sleep time :", round(time.time()- sleep_start_time,1))
